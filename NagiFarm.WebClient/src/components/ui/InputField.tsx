@@ -28,7 +28,7 @@ export function InputField({
                 <input
                     id={id}
                     type={inputType}
-                    className={`rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 transition focus:border-nagi-magenta focus:outline-none focus:ring-4 focus:ring-nagi-magenta/10 ${isPassword ? "pr-16" : ""
+                    className={`w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 transition focus:border-nagi-magenta focus:outline-none focus:ring-4 focus:ring-nagi-magenta/10 ${isPassword ? "pr-16" : ""
                         } ${className}`}
                     {...props}
                 />

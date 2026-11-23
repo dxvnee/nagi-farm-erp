@@ -1,6 +1,12 @@
 import { cn } from "@/lib/utlis";
 
-export type BadgeVariant = "lunas" | "hutang" | "cicilan" | "neutral";
+export type BadgeVariant =
+    | "lunas"
+    | "hutang"
+    | "cicilan"
+    | "neutral"
+    | "fixed"
+    | "variable";
 
 interface BadgeProps {
     children: React.ReactNode;
@@ -13,6 +19,8 @@ const variantStyles: Record<BadgeVariant, string> = {
     hutang: "bg-rose-100 text-rose-800",
     cicilan: "bg-amber-100 text-amber-800",
     neutral: "bg-zinc-100 text-zinc-700",
+    fixed: "bg-amber-100 text-amber-800",
+    variable: "bg-rose-100 text-rose-800",
 };
 
 export function Badge({ children, variant = "neutral", className }: BadgeProps) {

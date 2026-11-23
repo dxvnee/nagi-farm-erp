@@ -1,3 +1,4 @@
+import { GradeInputMap } from "@/components/ui/GradeFruitForm";
 
 export type HarvestGrade = "A" | "B" | "C";
 
@@ -20,3 +21,9 @@ export const DEFAULT_BLOK = [
     { label: "Blok A (Pohon Dewasa)", value: "blok-a" },
     { label: "Blok B (Pohon Muda)", value: "blok-b" },
 ];
+
+export const INITIAL_GRADES: GradeInputMap = {
+    A: { berat: "", extra: "" },
+    B: { berat: "", extra: "" },
+    C: { berat: "", extra: "" },
+};

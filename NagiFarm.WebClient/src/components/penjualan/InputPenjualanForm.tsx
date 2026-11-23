@@ -4,108 +4,118 @@ import { useState } from "react";
 import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { Button } from "@/components/ui/Button";
+import { GradeFruitInput, type GradeInputMap } from "@/components/ui/GradeFruitForm";
+import { saluranOptions, statusBayarOptions } from "@/types/sell";
+import { GRADES, INITIAL_GRADES, type HarvestGrade } from "@/types/harvest";
 
-const saluranOptions = [
-    { label: "Langsung", value: "Langsung" },
-    { label: "Mall", value: "Mall" },
-    { label: "Reseller", value: "Reseller" },
-    { label: "Online", value: "Online" },
-];
+export interface CreateSalePayload {
+    saleDate: string;
+    buyerName: string;
+    channel: string;
+    paymentStatus: string;
+    discount: number;
+    shippingCost: number;
+    totalAmount: number;
+    items: { grade: HarvestGrade; weightKg: number; pricePerKg: number }[];
+}
 
-const statusBayarOptions = [
-    { label: "Hutang (tempo 30 hari)", value: "Hutang (tempo 30 hari)" },
-    { label: "Lunas", value: "Lunas" },
-    { label: "Cicilan", value: "Cicilan" },
-];
+interface InputPenjualanFormProps {
+    onSubmit: (payload: CreateSalePayload) => Promise<void> | void;
+    onCancel?: () => void;
+}
 
-export function InputPenjualanForm() {
-    const [pembeli, setPembeli] = useState("Bu Maria");
-    const [saluran, setSaluran] = useState("Langsung");
-    const [gradeKg, setGradeKg] = useState("A · 20 kg");
-    const [hargaKg, setHargaKg] = useState("Rp 22.000");
-    const [diskonOngkir, setDiskonOngkir] = useState("0");
-    const [statusBayar, setStatusBayar] = useState("Hutang (tempo 30 hari)");
+
+export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormProps) {
+    const [tanggal, setTanggal] = useState(() => new Date().toLocaleDateString("en-CA"));
+    const [pembeli, setPembeli] = useState("");
+    const [grades, setGrades] = useState<GradeInputMap>(INITIAL_GRADES);
+    const [saluran, setSaluran] = useState(saluranOptions[0]?.value ?? "Langsung");
+    const [diskon, setDiskon] = useState("");
+    const [ongkir, setOngkir] = useState("");
+    const [statusBayar, setStatusBayar] = useState(statusBayarOptions[0]?.value ?? "Lunas");
+    const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
-    function handleSubmit(e: React.FormEvent) {
+    const items = GRADES.map((grade) => ({
+        grade,
+        weightKg: parseFloat(grades[grade].berat) || 0,
+        pricePerKg: parseFloat(grades[grade].extra) || 0,
+    }));
+
+    const totalBerat = items.reduce((sum, i) => sum + i.weightKg, 0);
+    const subtotal = items.reduce((sum, i) => sum + i.weightKg * i.pricePerKg, 0);
+    const totalTagihan = Math.max(0, subtotal - (parseFloat(diskon) || 0) + (parseFloat(ongkir) || 0));
+
+    function handleGradeChange(g: HarvestGrade, field: "berat" | "extra", value: string) {
+        setGrades((prev) => ({ ...prev, [g]: { ...prev[g], [field]: value } }));
+        if (error) setError("");
+    }
+
+    async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        if (totalBerat <= 0) return setError("Isi minimal satu berat buah yang dijual.");
+
         setLoading(true);
-        setTimeout(() => {
+        try {
+            await onSubmit({
+                saleDate: tanggal,
+                buyerName: pembeli.trim(),
+                channel: saluran,
+                paymentStatus: statusBayar,
+                discount: parseFloat(diskon) || 0,
+                shippingCost: parseFloat(ongkir) || 0,
+                totalAmount: totalTagihan,
+                items: items.filter((i) => i.weightKg > 0),
+            });
+        } finally {
             setLoading(false);
-            alert("Penjualan baru berhasil disimpan!");
-        }, 600);
+        }
     }
 
     return (
-        <div>
-            <h3 className="text-base font-bold text-zinc-900 mb-4">
-                Penjualan baru
-            </h3>
+        <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <InputField id="tanggal" label="Tanggal" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} required />
+                <InputField id="pembeli" label="Pembeli" placeholder="Nama pembeli / reseller" value={pembeli} onChange={(e) => setPembeli(e.target.value)} required />
+            </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-                <InputField
-                    id="pembeli"
-                    label="Pembeli"
-                    value={pembeli}
-                    onChange={(e) => setPembeli(e.target.value)}
-                    required
-                />
+            <GradeFruitInput
+                value={grades}
+                onChange={handleGradeChange}
+                totalBerat={totalBerat}
+                extraLabel="Harga / kg (Rp)"
+                extraPlaceholder="22000"
+            />
 
-                <SelectField
-                    id="saluran"
-                    label="Saluran"
-                    value={saluran}
-                    onChange={(e) => setSaluran(e.target.value)}
-                    options={saluranOptions}
-                />
+            {error && <p className="text-xs text-red-600">{error}</p>}
 
-                <InputField
-                    id="gradeKg"
-                    label="Grade / kg"
-                    value={gradeKg}
-                    onChange={(e) => setGradeKg(e.target.value)}
-                    required
-                />
+            <div className="grid grid-cols-2 gap-3">
+                <InputField id="diskon" label="Diskon (Rp)" type="number" min="0" placeholder="0" value={diskon} onChange={(e) => setDiskon(e.target.value)} />
+                <InputField id="ongkir" label="Ongkir (Rp)" type="number" min="0" placeholder="0" value={ongkir} onChange={(e) => setOngkir(e.target.value)} />
+            </div>
 
-                <InputField
-                    id="hargaKg"
-                    label="Harga per kg"
-                    value={hargaKg}
-                    onChange={(e) => setHargaKg(e.target.value)}
-                    required
-                />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <SelectField id="saluran" label="Saluran" value={saluran} onChange={(e) => setSaluran(e.target.value)} options={saluranOptions} />
+                <SelectField id="statusBayar" label="Status bayar" value={statusBayar} onChange={(e) => setStatusBayar(e.target.value)} options={statusBayarOptions} />
+            </div>
 
-                <InputField
-                    id="diskonOngkir"
-                    label="Diskon & ongkir (Rp)"
-                    value={diskonOngkir}
-                    onChange={(e) => setDiskonOngkir(e.target.value)}
-                />
+            <div className="flex items-center justify-between rounded-xl bg-zinc-50 px-3.5 py-2.5 text-sm">
+                <span className="text-zinc-500">Total Tagihan</span>
+                <span className="font-bold text-zinc-900">
+                    {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(totalTagihan)}
+                </span>
+            </div>
 
-                <SelectField
-                    id="statusBayar"
-                    label="Status bayar"
-                    value={statusBayar}
-                    onChange={(e) => setStatusBayar(e.target.value)}
-                    options={statusBayarOptions}
-                />
-
-                {/* Subtotal calculation note */}
-                <p className="text-xs font-normal text-zinc-500 pt-1">
-                    Total: Rp 440.000 · Laba ± Rp 140.000
-                </p>
-
-                <div className="pt-2">
-                    <Button
-                        type="submit"
-                        loading={loading}
-                        loadingText="Menyimpan..."
-                        className="rounded-xl w-full"
-                    >
-                        Simpan
-                    </Button>
-                </div>
-            </form>
-        </div>
+            <div className="flex items-center justify-end gap-2 pt-1">
+                {onCancel && (
+                    <button type="button" onClick={onCancel} className="rounded-xl border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50">
+                        Batal
+                    </button>
+                )}
+                <Button type="submit" loading={loading} loadingText="Menyimpan..." className="rounded-xl">
+                    Simpan penjualan
+                </Button>
+            </div>
+        </form>
     );
 }
