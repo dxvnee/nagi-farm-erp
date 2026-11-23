@@ -1,6 +1,8 @@
 import { cn } from "@/lib/utlis";
 import { X } from "lucide-react";
 import { useEffect } from "react";
+import { Card } from "./Card";
+import { XButton } from "./XButton";
 
 interface DialogProps {
     open: boolean;
@@ -52,9 +54,9 @@ export function Dialog({
                     if (closeOnOverlayClick) onClose();
                 }}
             />
-            <div
+            <Card
                 className={cn(
-                    "relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col rounded-2xl border border-nagi-surface-200 bg-white shadow-xl",
+                    "relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col rounded-2xl shadow-xl",
                     className
                 )}
             >
@@ -68,18 +70,11 @@ export function Dialog({
                                 <p className="mt-0.5 text-xs text-zinc-500">{description}</p>
                             )}
                         </div>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            aria-label="Tutup dialog"
-                            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600"
-                        >
-                            <X className="h-4 w-4" />
-                        </button>
+                        <XButton onClick={onClose}/>
                     </div>
                 )}
                 <div className="overflow-y-auto px-6 py-5">{children}</div>
-            </div>
+            </Card>
         </div>
     )
 }

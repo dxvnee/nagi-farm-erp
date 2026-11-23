@@ -25,7 +25,7 @@ export default function PanenPage() {
 
             <div className="grid grid-cols-1 gap-6">
                 <div className="lg:col-span-7 xl:col-span-8">
-                    <Card className="border-zinc-200/80 p-6 bg-white shadow-xs">
+                    <Card className="p-4 bg-white shadow-xs">
                         <SeasonCurveChart />
                         <WeeklyHarvestTable />
                     </Card>

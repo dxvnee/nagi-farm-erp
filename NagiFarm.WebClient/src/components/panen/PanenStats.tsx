@@ -30,7 +30,7 @@ export function PanenStats() {
             {statsData.map((stat) => (
                 <Card
                     key={stat.label}
-                    className="border-zinc-200/80 p-5 bg-white shadow-xs"
+                    className="bg-white shadow-xs"
                 >
                     <p className="text-xs font-normal text-zinc-500">
                         {stat.label}
