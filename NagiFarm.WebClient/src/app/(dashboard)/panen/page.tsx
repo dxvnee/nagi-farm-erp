@@ -23,14 +23,10 @@ export default function PanenPage() {
 
             <PanenStats />
 
-            <div className="grid grid-cols-1 gap-6">
-                <div className="lg:col-span-7 xl:col-span-8">
-                    <Card className="p-4 bg-white shadow-xs">
-                        <SeasonCurveChart />
-                        <WeeklyHarvestTable />
-                    </Card>
-                </div>
-            </div>
+            <Card className="p-5 bg-white shadow-xs">
+                <SeasonCurveChart />
+                <WeeklyHarvestTable />
+            </Card>
         </section>
     );
 }

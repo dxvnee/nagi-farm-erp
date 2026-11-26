@@ -21,19 +21,9 @@ export default function PenjualanPage() {
 
             <PenjualanStats />
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <div className="lg:col-span-7 xl:col-span-8">
-                    <Card className="border-zinc-200/80 p-6 bg-white shadow-xs">
-                        <PenjualanTable />
-                    </Card>
-                </div>
-
-                <div className="lg:col-span-5 xl:col-span-4">
-                    <Card className="border-zinc-200/80 p-6 bg-white shadow-xs">
-                        <InputPenjualanForm />
-                    </Card>
-                </div>
-            </div>
+            <Card className="p-5">
+                <PenjualanTable />
+            </Card>
         </section>
     );
 }

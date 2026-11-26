@@ -6,11 +6,7 @@ import { InputPanenDialogTrigger } from "./InputPanenDialogTrigger";
 
 type FilterPeriod = "hari" | "bulan" | "tahun";
 
-interface PanenHeaderActionsProps {
-    onInputClick?: () => void;
-}
-
-export function PanenHeaderActions({ onInputClick }: PanenHeaderActionsProps) {
+export function PanenHeaderActions() {
     const [period, setPeriod] = useState<FilterPeriod>("hari");
 
     return (

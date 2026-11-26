@@ -26,7 +26,7 @@ export function PenjualanStats() {
             {statsData.map((stat) => (
                 <Card
                     key={stat.label}
-                    className="border-zinc-200/80 p-5 bg-white shadow-xs"
+                    className="p-5"
                 >
                     <p className="text-xs font-normal text-zinc-500">
                         {stat.label}

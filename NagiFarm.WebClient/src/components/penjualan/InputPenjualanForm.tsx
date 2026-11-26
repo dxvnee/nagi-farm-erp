@@ -5,25 +5,21 @@ import { InputField } from "@/components/ui/InputField";
 import { SelectField } from "@/components/ui/SelectField";
 import { Button } from "@/components/ui/Button";
 import { GradeFruitInput, type GradeInputMap } from "@/components/ui/GradeFruitForm";
-import { saluranOptions, statusBayarOptions } from "@/types/sell";
+import {
+    saluranOptions,
+    statusBayarOptions,
+    CreateSalePayload,
+} from "@/types/sell";
 import { GRADES, INITIAL_GRADES, type HarvestGrade } from "@/types/harvest";
+import { useBuyers } from "@/hooks/useBuyers";
+import { BuyerSelector } from "./BuyerSelector";
 
-export interface CreateSalePayload {
-    saleDate: string;
-    buyerName: string;
-    channel: string;
-    paymentStatus: string;
-    discount: number;
-    shippingCost: number;
-    totalAmount: number;
-    items: { grade: HarvestGrade; weightKg: number; pricePerKg: number }[];
-}
+export type { CreateSalePayload };
 
 interface InputPenjualanFormProps {
     onSubmit: (payload: CreateSalePayload) => Promise<void> | void;
     onCancel?: () => void;
 }
-
 
 export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormProps) {
     const [tanggal, setTanggal] = useState(() => new Date().toLocaleDateString("en-CA"));
@@ -35,6 +31,9 @@ export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormPro
     const [statusBayar, setStatusBayar] = useState(statusBayarOptions[0]?.value ?? "Lunas");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    // Manajemen pembeli tersimpan via custom hook (SoC & SRP)
+    const { buyers, feedback, saveBuyer, deleteBuyer, isBuyerSaved } = useBuyers();
 
     const items = GRADES.map((grade) => ({
         grade,
@@ -53,6 +52,7 @@ export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormPro
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        if (!pembeli.trim()) return setError("Nama pembeli wajib diisi.");
         if (totalBerat <= 0) return setError("Isi minimal satu berat buah yang dijual.");
 
         setLoading(true);
@@ -75,8 +75,29 @@ export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormPro
     return (
         <form onSubmit={handleSubmit} className="space-y-3.5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <InputField id="tanggal" label="Tanggal" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} required />
-                <InputField id="pembeli" label="Pembeli" placeholder="Nama pembeli / reseller" value={pembeli} onChange={(e) => setPembeli(e.target.value)} required />
+                <InputField
+                    id="tanggal"
+                    label="Tanggal"
+                    type="date"
+                    value={tanggal}
+                    onChange={(e) => setTanggal(e.target.value)}
+                    required
+                />
+                <BuyerSelector
+                    value={pembeli}
+                    onChange={(name, defaultChannel) => {
+                        setPembeli(name);
+                        if (defaultChannel) {
+                            setSaluran(defaultChannel);
+                        }
+                        if (error) setError("");
+                    }}
+                    buyers={buyers}
+                    onSaveBuyer={(name) => saveBuyer(name, saluran)}
+                    onDeleteBuyer={deleteBuyer}
+                    isSaved={isBuyerSaved(pembeli)}
+                    feedback={feedback}
+                />
             </div>
 
             <GradeFruitInput
@@ -90,29 +111,70 @@ export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormPro
             {error && <p className="text-xs text-red-600">{error}</p>}
 
             <div className="grid grid-cols-2 gap-3">
-                <InputField id="diskon" label="Diskon (Rp)" type="number" min="0" placeholder="0" value={diskon} onChange={(e) => setDiskon(e.target.value)} />
-                <InputField id="ongkir" label="Ongkir (Rp)" type="number" min="0" placeholder="0" value={ongkir} onChange={(e) => setOngkir(e.target.value)} />
+                <InputField
+                    id="diskon"
+                    label="Diskon (Rp)"
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={diskon}
+                    onChange={(e) => setDiskon(e.target.value)}
+                />
+                <InputField
+                    id="ongkir"
+                    label="Ongkir (Rp)"
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={ongkir}
+                    onChange={(e) => setOngkir(e.target.value)}
+                />
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <SelectField id="saluran" label="Saluran" value={saluran} onChange={(e) => setSaluran(e.target.value)} options={saluranOptions} />
-                <SelectField id="statusBayar" label="Status bayar" value={statusBayar} onChange={(e) => setStatusBayar(e.target.value)} options={statusBayarOptions} />
+                <SelectField
+                    id="saluran"
+                    label="Saluran"
+                    value={saluran}
+                    onChange={(e) => setSaluran(e.target.value)}
+                    options={saluranOptions}
+                />
+                <SelectField
+                    id="statusBayar"
+                    label="Status bayar"
+                    value={statusBayar}
+                    onChange={(e) => setStatusBayar(e.target.value)}
+                    options={statusBayarOptions}
+                />
             </div>
 
             <div className="flex items-center justify-between rounded-xl bg-zinc-50 px-3.5 py-2.5 text-sm">
                 <span className="text-zinc-500">Total Tagihan</span>
                 <span className="font-bold text-zinc-900">
-                    {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(totalTagihan)}
+                    {new Intl.NumberFormat("id-ID", {
+                        style: "currency",
+                        currency: "IDR",
+                        maximumFractionDigits: 0,
+                    }).format(totalTagihan)}
                 </span>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-1">
                 {onCancel && (
-                    <button type="button" onClick={onCancel} className="rounded-xl border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50">
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        className="rounded-xl border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 cursor-pointer transition"
+                    >
                         Batal
                     </button>
                 )}
-                <Button type="submit" loading={loading} loadingText="Menyimpan..." className="rounded-xl">
+                <Button
+                    type="submit"
+                    loading={loading}
+                    loadingText="Menyimpan..."
+                    className="rounded-xl"
+                >
                     Simpan penjualan
                 </Button>
             </div>
