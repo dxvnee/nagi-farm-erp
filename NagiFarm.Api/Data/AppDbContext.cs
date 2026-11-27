@@ -1,13 +1,13 @@
-using System.Dynamic;
 using Microsoft.EntityFrameworkCore;
 using NagiFarm.Api.Models;
 
 namespace NagiFarm.Api.Data;
 
-
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<Harvest> Harvests => Set<Harvest>();
+    public DbSet<HarvestItem> HarvestItems => Set<HarvestItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,37 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.IsActive).IsRequired().HasDefaultValue(true);
             e.Property(x => x.CreatedAt).IsRequired().HasDefaultValueSql("now()");
             e.Property(x => x.UpdatedAt).IsRequired().HasDefaultValueSql("now()");
+        });
+
+        modelBuilder.Entity<Harvest>(e =>
+        {
+            e.ToTable("harvests");
+
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.HarvestDate).IsRequired();
+            e.Property(x => x.BlockId).HasMaxLength(50);
+            e.Property(x => x.Notes).HasMaxLength(500);
+            e.Property(x => x.TotalWeightKg).HasPrecision(10, 2);
+            e.Property(x => x.TotalFruitCount).HasDefaultValue(0);
+            e.Property(x => x.CreatedAt).IsRequired().HasDefaultValueSql("now()");
+            e.Property(x => x.UpdatedAt).IsRequired().HasDefaultValueSql("now()");
+
+            e.HasMany(x => x.Items)
+                .WithOne(x => x.Harvest)
+                .HasForeignKey(x => x.HarvestId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<HarvestItem>(e =>
+        {
+            e.ToTable("harvest_items");
+
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.Grade).IsRequired().HasMaxLength(10);
+            e.Property(x => x.WeightKg).HasPrecision(10, 2);
+            e.Property(x => x.FruitCount).HasDefaultValue(0);
         });
     }
 }

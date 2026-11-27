@@ -22,6 +22,95 @@ namespace NagiFarm.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("NagiFarm.Api.Models.Harvest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("BlockId")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("block_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<DateOnly>("HarvestDate")
+                        .HasColumnType("date")
+                        .HasColumnName("harvest_date");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("notes");
+
+                    b.Property<int>("TotalFruitCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("total_fruit_count");
+
+                    b.Property<decimal>("TotalWeightKg")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("total_weight_kg");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_harvests");
+
+                    b.ToTable("harvests", (string)null);
+                });
+
+            modelBuilder.Entity("NagiFarm.Api.Models.HarvestItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("FruitCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("fruit_count");
+
+                    b.Property<string>("Grade")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("grade");
+
+                    b.Property<Guid>("HarvestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("harvest_id");
+
+                    b.Property<decimal>("WeightKg")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("weight_kg");
+
+                    b.HasKey("Id")
+                        .HasName("pk_harvest_items");
+
+                    b.HasIndex("HarvestId")
+                        .HasDatabaseName("ix_harvest_items_harvest_id");
+
+                    b.ToTable("harvest_items", (string)null);
+                });
+
             modelBuilder.Entity("NagiFarm.Api.Models.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -84,6 +173,23 @@ namespace NagiFarm.Api.Migrations
                         {
                             t.HasCheckConstraint("ck_users_role", "role IN ('owner', 'worker')");
                         });
+                });
+
+            modelBuilder.Entity("NagiFarm.Api.Models.HarvestItem", b =>
+                {
+                    b.HasOne("NagiFarm.Api.Models.Harvest", "Harvest")
+                        .WithMany("Items")
+                        .HasForeignKey("HarvestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_harvest_items_harvests_harvest_id");
+
+                    b.Navigation("Harvest");
+                });
+
+            modelBuilder.Entity("NagiFarm.Api.Models.Harvest", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

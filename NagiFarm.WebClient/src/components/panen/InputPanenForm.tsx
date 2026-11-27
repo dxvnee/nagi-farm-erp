@@ -9,11 +9,13 @@ import { GradeFruitInput, GradeInputMap } from "../ui/GradeFruitForm";
 
 interface InputPanenFormProps {
     onSubmit: (payload: CreateHarvestPayload) => Promise<void> | void;
+    onCancel?: () => void;
     blokOptions?: { label: string; value: string }[];
 }
 
 export function InputPanenForm({
     onSubmit,
+    onCancel,
     blokOptions = DEFAULT_BLOK,
 }: InputPanenFormProps) {
 
@@ -42,6 +44,7 @@ export function InputPanenForm({
         if (totalBerat <= 0) return setError("Isi minimal satu berat panen.");
 
         setLoading(true);
+        setError("");
         try {
             await onSubmit({
                 harvestDate: tanggal,
@@ -49,6 +52,12 @@ export function InputPanenForm({
                 notes: catatan.trim() || null,
                 items,
             });
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Terjadi kesalahan saat menyimpan data panen.");
+            }
         } finally {
             setLoading(false);
         }
@@ -82,7 +91,7 @@ export function InputPanenForm({
                 extraPlaceholder="0"
             />
 
-            {error && <p className="text-xs text-red-600">{error}</p>}
+            {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
 
             <InputField
                 id="catatan"
@@ -93,7 +102,15 @@ export function InputPanenForm({
             />
 
             <div className="flex items-center justify-end gap-2 pt-2">
-
+                {onCancel && (
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        className="rounded-xl border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50 cursor-pointer transition"
+                    >
+                        Batal
+                    </button>
+                )}
                 <Button type="submit" loading={loading} loadingText="Menyimpan..." className="rounded-xl">
                     Simpan panen
                 </Button>
