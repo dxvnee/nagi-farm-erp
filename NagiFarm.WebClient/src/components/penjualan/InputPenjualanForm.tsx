@@ -32,7 +32,6 @@ export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormPro
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
-    // Manajemen pembeli tersimpan via custom hook (SoC & SRP)
     const { buyers, feedback, saveBuyer, deleteBuyer, isBuyerSaved } = useBuyers();
 
     const items = GRADES.map((grade) => ({

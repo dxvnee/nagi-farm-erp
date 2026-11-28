@@ -8,6 +8,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<User> Users => Set<User>();
     public DbSet<Harvest> Harvests => Set<Harvest>();
     public DbSet<HarvestItem> HarvestItems => Set<HarvestItem>();
+    public DbSet<Sell> Sells => Set<Sell>();
+    public DbSet<SellItem> SellItems => Set<SellItem>();
+    public DbSet<Buyer> Buyers => Set<Buyer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -58,6 +61,51 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Grade).IsRequired().HasMaxLength(10);
             e.Property(x => x.WeightKg).HasPrecision(10, 2);
             e.Property(x => x.FruitCount).HasDefaultValue(0);
+        });
+
+        modelBuilder.Entity<Sell>(e =>
+        {
+            e.ToTable("sells");
+
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.SellDate).IsRequired();
+            e.Property(x => x.BuyerId).HasMaxLength(50);
+            e.Property(x => x.Notes).HasMaxLength(500);
+            e.Property(x => x.TotalWeightKg).HasPrecision(10, 2);
+            e.Property(x => x.Discount).HasDefaultValue(0);
+            e.Property(x => x.CreatedAt).IsRequired().HasDefaultValueSql("now()");
+            e.Property(x => x.UpdatedAt).IsRequired().HasDefaultValueSql("now()");
+
+            e.HasMany(x => x.Items)
+                .WithOne(x => x.Sell)
+                .HasForeignKey(x => x.SellId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SellItem>(e =>
+        {
+            e.ToTable("sell_items");
+
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.Grade).IsRequired().HasMaxLength(10);
+            e.Property(x => x.WeightKg).HasPrecision(10, 2);
+            e.Property(x => x.PricePerKg).HasPrecision(10, 2);
+            e.Property(x => x.TotalPrice).HasPrecision(10, 2);
+        });
+
+        modelBuilder.Entity<Buyer>(e =>
+        {
+            e.ToTable("buyers");
+
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.Name).IsRequired().HasMaxLength(100);
+            e.Property(x => x.PhoneNumber).HasMaxLength(20);
+            e.Property(x => x.Address).HasMaxLength(500);
+            e.Property(x => x.CreatedAt).IsRequired().HasDefaultValueSql("now()");
+            e.Property(x => x.UpdatedAt).IsRequired().HasDefaultValueSql("now()");
         });
     }
 }

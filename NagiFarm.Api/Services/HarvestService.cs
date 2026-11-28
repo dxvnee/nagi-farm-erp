@@ -37,7 +37,8 @@ public class HarvestService(AppDbContext db) : IHarvestService
                 Grade = i.Grade.Trim().ToUpperInvariant(),
                 WeightKg = i.WeightKg,
                 FruitCount = i.FruitCount
-            })        };
+            })
+        };
 
         db.Harvests.Add(harvest);
         await db.SaveChangesAsync(ct);
