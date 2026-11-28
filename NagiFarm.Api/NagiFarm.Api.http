@@ -1,6 +1,53 @@
-@NagiFarm.Api_HostAddress = http://localhost:5269
+@NagiFarm.Api_HostAddress = http://localhost:5269/api/v1
 
-GET {{NagiFarm.Api_HostAddress}}/weatherforecast/
+### 1. Test Login
+POST {{NagiFarm.Api_HostAddress}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "owner",
+  "password": "PasswordAman123!"
+}
+
+### 2. Test Get All Panen
+GET {{NagiFarm.Api_HostAddress}}/panen
 Accept: application/json
 
-###
+### 3. Test Create Panen
+POST {{NagiFarm.Api_HostAddress}}/panen
+Content-Type: application/json
+
+{
+  "harvestDate": "2026-11-28",
+  "blockId": "blok-a",
+  "notes": "Panen blok A pagi hari",
+  "items": [
+    { "grade": "A", "weightKg": 25.5, "fruitCount": 50 },
+    { "grade": "B", "weightKg": 15.0, "fruitCount": 35 }
+  ]
+}
+
+### 4. Test Get All Penjualan
+GET {{NagiFarm.Api_HostAddress}}/sell
+Accept: application/json
+
+### 5. Test Create Penjualan
+POST {{NagiFarm.Api_HostAddress}}/sell
+Content-Type: application/json
+
+{
+  "sellDate": "2026-11-28",
+  "buyerName": "Bu Maria",
+  "channel": "Langsung",
+  "status": "Hutang",
+  "discount": 0,
+  "deliveryFee": 0,
+  "notes": "Pesanan grade A 20 kg",
+  "items": [
+    {
+      "grade": "A",
+      "weightKg": 20,
+      "pricePerKg": 22000
+    }
+  ]
+}

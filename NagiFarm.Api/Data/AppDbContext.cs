@@ -70,10 +70,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
             e.Property(x => x.SellDate).IsRequired();
-            e.Property(x => x.BuyerId).HasMaxLength(50);
+            e.Property(x => x.BuyerId).HasMaxLength(100);
             e.Property(x => x.Notes).HasMaxLength(500);
             e.Property(x => x.TotalWeightKg).HasPrecision(10, 2);
-            e.Property(x => x.Discount).HasDefaultValue(0);
+            e.Property(x => x.Discount).HasPrecision(10, 2).HasDefaultValue(0);
+            e.Property(x => x.DeliveryFee).HasPrecision(10, 2).HasDefaultValue(0);
+            e.Property(x => x.TotalPrice).HasPrecision(12, 2).HasDefaultValue(0);
+            e.Property(x => x.Channel).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.CreatedAt).IsRequired().HasDefaultValueSql("now()");
             e.Property(x => x.UpdatedAt).IsRequired().HasDefaultValueSql("now()");
 
@@ -92,7 +96,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Grade).IsRequired().HasMaxLength(10);
             e.Property(x => x.WeightKg).HasPrecision(10, 2);
             e.Property(x => x.PricePerKg).HasPrecision(10, 2);
-            e.Property(x => x.TotalPrice).HasPrecision(10, 2);
+            e.Property(x => x.TotalPrice).HasPrecision(12, 2);
         });
 
         modelBuilder.Entity<Buyer>(e =>

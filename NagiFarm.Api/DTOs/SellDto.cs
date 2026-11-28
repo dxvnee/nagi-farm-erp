@@ -28,8 +28,7 @@ public record SellItemResponse(
 public class CreateSellRequest
 {
     public DateOnly SellDate { get; set; }
-    public string? BuyerId { get; set; }
-    public string? BuyerName { get; set; }
+    public string BuyerId { get; set; } = string.Empty;
     public string? Notes { get; set; }
     public decimal Discount { get; set; }
     public decimal DeliveryFee { get; set; }
@@ -39,8 +38,6 @@ public class CreateSellRequest
     public PaymentStatus PaymentStatus { get => Status; set => Status = value; }
     public List<CreateSellItemRequest> Items { get; set; } = [];
 
-    public string GetEffectiveBuyer() =>
-        !string.IsNullOrWhiteSpace(BuyerName) ? BuyerName.Trim() : (BuyerId?.Trim() ?? string.Empty);
 }
 
 public record CreateSellItemRequest(
@@ -49,3 +46,5 @@ public record CreateSellItemRequest(
     decimal PricePerKg,
     decimal? TotalPrice = null
 );
+
+public record UpdatePaymentStatusRequest(PaymentStatus Status);

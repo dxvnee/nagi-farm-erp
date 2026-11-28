@@ -16,12 +16,6 @@ public class SellService(AppDbContext db) : ISellService
             throw new AppException("Item penjualan tidak boleh kosong.", StatusCodes.Status400BadRequest);
         }
 
-        var buyer = request.GetEffectiveBuyer();
-        if (string.IsNullOrEmpty(buyer))
-        {
-            throw new AppException("Pembeli tidak boleh kosong.", StatusCodes.Status400BadRequest);
-        }
-
         var validItems = request.Items.Where(i => i.WeightKg > 0).ToList();
         if (validItems.Count == 0)
         {
@@ -35,7 +29,7 @@ public class SellService(AppDbContext db) : ISellService
         var sell = new Sell
         {
             SellDate = request.SellDate,
-            BuyerId = buyer,
+            BuyerId = request.BuyerId,
             Notes = request.Notes ?? string.Empty,
             TotalWeightKg = totalWeight,
             Discount = request.Discount,
@@ -103,5 +97,20 @@ public class SellService(AppDbContext db) : ISellService
                 i.TotalPrice
             ))]
         );
+    }
+
+    public async Task<SellResponse> UpdatePaymentStatusAsync(Guid id, PaymentStatus status, CancellationToken ct = default)
+    {
+        var sell = await db.Sells
+            .Include(s => s.Items)
+            .FirstOrDefaultAsync(s => s.Id == id, ct)
+            ?? throw new AppException("Data penjualan tidak ditemukan.", StatusCodes.Status404NotFound);
+
+        sell.Status = status;
+        sell.UpdatedAt = DateTime.UtcNow;
+
+        await db.SaveChangesAsync(ct);
+
+        return MapToResponse(sell);
     }
 }

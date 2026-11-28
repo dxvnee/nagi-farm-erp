@@ -32,4 +32,14 @@ public class SellController(ISellService sellService) : ControllerBase
         var result = await sellService.GetSellByIdAsync(id, ct);
         return Ok(ApiResponse<SellResponse>.Ok(result));
     }
+
+    [HttpPatch("{id:guid}/status")]
+    public async Task<IActionResult> UpdateStatus(
+        Guid id,
+        [FromBody] UpdatePaymentStatusRequest request,
+        CancellationToken ct)
+    {
+        var result = await sellService.UpdatePaymentStatusAsync(id, request.Status, ct);
+        return Ok(ApiResponse<SellResponse>.Ok(result, "Status pembayaran berhasil diperbarui."));
+    }
 }

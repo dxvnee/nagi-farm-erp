@@ -55,6 +55,7 @@ export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormPro
         if (totalBerat <= 0) return setError("Isi minimal satu berat buah yang dijual.");
 
         setLoading(true);
+        setError("");
         try {
             await onSubmit({
                 saleDate: tanggal,
@@ -66,6 +67,12 @@ export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormPro
                 totalAmount: totalTagihan,
                 items: items.filter((i) => i.weightKg > 0),
             });
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Terjadi kesalahan saat menyimpan penjualan.");
+            }
         } finally {
             setLoading(false);
         }
