@@ -1,15 +1,18 @@
-import { apiFetch } from "@/lib/api";
-import { LoginResponse, User } from "@/types/auth";
+;
+import { api } from "@/lib/api";
+import type { LoginResponse, User } from "@/types/auth";
 
 export const authService = {
-    login(username: string, password: string) {
-        return apiFetch<LoginResponse>("/auth/login", {
-            method: "POST",
-            body: JSON.stringify({ username, password }),
+    async login(username: string, password: string): Promise<LoginResponse> {
+        const { data } = await api.post<LoginResponse>("/auth/login", {
+            username,
+            password,
         });
+        return data;
     },
-    me() {
-        return apiFetch<User>("/auth/me");
+    async me(): Promise<User> {
+        const { data } = await api.get<User>("/auth/me");
+        return data;
     },
     saveSession(data: LoginResponse) {
         localStorage.setItem("nagi_token", data.token);
@@ -18,5 +21,5 @@ export const authService = {
     clearSession() {
         localStorage.removeItem("nagi_token");
         localStorage.removeItem("nagi_user");
-    }
-}
+    },
+};

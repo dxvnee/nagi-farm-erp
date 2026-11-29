@@ -18,8 +18,8 @@ export function useLogin() {
 
         try {
             const res = await authService.login(username, password);
-            if (res.data) {
-                authService.saveSession(res.data)
+            if (res) {
+                authService.saveSession(res)
                 router.push("/");
             }
         } catch (err) {

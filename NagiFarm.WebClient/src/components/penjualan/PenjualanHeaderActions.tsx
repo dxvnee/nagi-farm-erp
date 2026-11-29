@@ -6,12 +6,12 @@ import { Dialog } from "../ui/Dialog";
 import { useState } from "react";
 import { InputPenjualanForm } from "./InputPenjualanForm";
 import { sellService } from "@/services/sellService";
-import type { CreateSalePayload } from "@/types/sell";
+import type { CreateSellPayload } from "@/types/sell";
 
 export function PenjualanHeaderActions() {
     const [open, setOpen] = useState(false);
 
-    async function handleSaleSubmit(payload: CreateSalePayload) {
+    async function handleSaleSubmit(payload: CreateSellPayload) {
         await sellService.create(payload);
         setOpen(false);
     }

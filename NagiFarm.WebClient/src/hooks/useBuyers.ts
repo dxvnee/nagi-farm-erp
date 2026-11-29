@@ -1,98 +1,89 @@
 "use client";
 
+
+import { toast } from "@/lib/toast";
+import { buyerService } from "@/services/buyerServices";
+import { BuyerResponse, CreateBuyerPayload, UpdateBuyerPayload } from "@/types/buyer";
 import { useState, useEffect, useCallback } from "react";
-import { Buyer, DEFAULT_BUYERS } from "@/types/sell";
 
-const STORAGE_KEY = "nagi_saved_buyers";
 
-export function useBuyers(initialBuyers?: Buyer[]) {
-    const [buyers, setBuyers] = useState<Buyer[]>(
-        initialBuyers ?? DEFAULT_BUYERS
-    );
-    const [feedback, setFeedback] = useState<string | null>(null);
+export function useBuyers() {
+    const [buyers, setBuyers] = useState<BuyerResponse[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
+    const refreshBuyers = useCallback(async () => {
+        setLoading(true);
         try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    setBuyers(parsed);
-                }
-            }
-        } catch {
+            setBuyers((await buyerService.getAll()));
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Gagal memuat pembeli.");
+        } finally {
+            setLoading(false);
         }
     }, []);
 
-    const showFeedback = useCallback((msg: string) => {
-        setFeedback(msg);
-        const timer = setTimeout(() => setFeedback(null), 3000);
-        return () => clearTimeout(timer);
-    }, []);
+    useEffect(() => {
+        refreshBuyers();
+    }, [refreshBuyers]);
 
     const saveBuyer = useCallback(
-        (name: string, defaultChannel?: string): Buyer | null => {
-            const trimmed = name.trim();
-            if (!trimmed) return null;
+        async (input: string | CreateBuyerPayload): Promise<BuyerResponse | null> => {
+            const rawName = typeof input === "string" ? input : input.name;
+            const name = rawName.trim();
+            if (!name) return null;
 
-            const existing = buyers.find(
-                (b) => b.name.toLowerCase() === trimmed.toLowerCase()
-            );
-
+            const existing = buyers.find((b) => b.name.toLowerCase() === name.toLowerCase());
             if (existing) {
-                showFeedback(`Pembeli "${trimmed}" sudah ada di daftar.`);
+                toast.error(`Pembeli "${existing.name}" sudah ada.`);
                 return existing;
             }
 
-            const newBuyer: Buyer = {
-                id: `buy-${Date.now()}`,
-                name: trimmed,
-                defaultChannel,
-            };
+            toast.success(`Pembeli disimpan.`);
 
-            const updated = [newBuyer, ...buyers];
-            setBuyers(updated);
+            const payload: CreateBuyerPayload =
+                typeof input === "string"
+                    ? { name }
+                    : {
+                        name,
+                        phoneNumber: input.phoneNumber?.trim() || undefined,
+                        address: input.address?.trim() || undefined,
+                    };
 
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-            } catch {
-            }
-
-            showFeedback(`Pembeli "${trimmed}" berhasil disimpan!`);
-            return newBuyer;
-        },
-        [buyers, showFeedback]
-    );
-
-    const deleteBuyer = useCallback(
-        (id: string) => {
-            const updated = buyers.filter((b) => b.id !== id);
-            setBuyers(updated);
-
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-            } catch {
-            }
-
-            showFeedback("Pembeli berhasil dihapus.");
-        },
-        [buyers, showFeedback]
-    );
-
-    const isBuyerSaved = useCallback(
-        (name: string): boolean => {
-            const trimmed = name.trim().toLowerCase();
-            if (!trimmed) return false;
-            return buyers.some((b) => b.name.toLowerCase() === trimmed);
+            const created = await buyerService.create(payload);
+            setBuyers((prev) => [created, ...prev]);
+            toast.success(`Pembeli "${created.name}" diperbarui.`);
+            return created;
         },
         [buyers]
     );
 
-    return {
-        buyers,
-        feedback,
-        saveBuyer,
-        deleteBuyer,
-        isBuyerSaved,
-    };
+    const updateBuyer = useCallback(
+        async (id: string, payload: UpdateBuyerPayload) => {
+            const updated = await buyerService.update(id, {
+                name: payload.name.trim(),
+                phoneNumber: payload.phoneNumber?.trim() || null,
+                address: payload.address?.trim() || null,
+            });
+            setBuyers((prev) => prev.map((b) => (b.id === id ? updated : b)));
+            toast.success(`Pembeli "${updated.name}" diperbarui.`);
+            return updated;
+        },
+        []
+    );
+
+    const deleteBuyer = useCallback(
+        async (id: string) => {
+            await buyerService.delete(id);
+            setBuyers((prev) => prev.filter((b) => b.id !== id));
+            toast.success("Pembeli dihapus.");
+        },
+        []
+    );
+
+    const isBuyerSaved = useCallback(
+        (name: string) => buyers.some((b) => b.name.toLowerCase() === name.trim().toLowerCase()),
+        [buyers]
+    );
+
+    return { buyers, loading, refreshBuyers, saveBuyer, updateBuyer, deleteBuyer, isBuyerSaved };
 }

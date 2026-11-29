@@ -1,121 +1,166 @@
 "use client";
 
-import { useState } from "react";
-import { UserPlus, Trash2, Check, ChevronDown } from "lucide-react";
-import { Buyer } from "@/types/sell";
+import { useState, useRef, useEffect } from "react";
+import { InputField } from "@/components/ui/InputField";
+import { Button } from "@/components/ui/Button";
+
+export interface BuyerOption {
+    id: string;
+    name: string;
+    phoneNumber?: string | null;
+    address?: string | null;
+}
 
 interface BuyerSelectorProps {
     value: string;
-    onChange: (name: string, defaultChannel?: string) => void;
-    buyers: Buyer[];
-    onSaveBuyer: (name: string) => void;
-    onDeleteBuyer: (id: string) => void;
-    isSaved: boolean;
-    feedback: string | null;
+    onChange: (name: string) => void;
+    buyers: BuyerOption[];
+    onCreateBuyer: (data: {
+        name: string;
+        phoneNumber?: string;
+        address?: string;
+    }) => void | BuyerOption | null | Promise<void | BuyerOption | null>;
 }
 
-export function BuyerSelector({
-    value,
-    onChange,
-    buyers,
-    onSaveBuyer,
-    onDeleteBuyer,
-    isSaved,
-    feedback,
-}: BuyerSelectorProps) {
-    const [selectedId, setSelectedId] = useState("");
+export function BuyerSelector({ value, onChange, buyers, onCreateBuyer }: BuyerSelectorProps) {
+    const [open, setOpen] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [name, setName] = useState("");
+    const [phone, setPhone] = useState("");
+    const [address, setAddress] = useState("");
+    const [saving, setSaving] = useState(false);
+    const [modalError, setModalError] = useState("");
+    const boxRef = useRef<HTMLDivElement>(null);
 
-    function handleSelect(id: string) {
-        setSelectedId(id);
-        if (!id) return;
-        const found = buyers.find((b) => b.id === id);
-        if (found) {
-            onChange(found.name, found.defaultChannel);
+    useEffect(() => {
+        function handleOutside(e: MouseEvent) {
+            if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+        }
+        document.addEventListener("mousedown", handleOutside);
+        return () => document.removeEventListener("mousedown", handleOutside);
+    }, []);
+
+    const q = value.trim().toLowerCase();
+    const filtered = buyers.filter((b) => b.name.toLowerCase().includes(q));
+    const exactMatch = buyers.some((b) => b.name.toLowerCase() === q);
+
+    function openAddModal() {
+        setName(value.trim());
+        setPhone("");
+        setAddress("");
+        setModalError("");
+        setOpen(false);
+        setModalOpen(true);
+    }
+
+    async function handleSaveBuyer() {
+        if (!name.trim()) return setModalError("Nama pembeli wajib diisi.");
+        setSaving(true);
+        setModalError("");
+        try {
+            const created = await onCreateBuyer({
+                name: name.trim(),
+                phoneNumber: phone.trim() || undefined,
+                address: address.trim() || undefined,
+            });
+            onChange(created?.name ?? name.trim());
+            setModalOpen(false);
+        } catch (err) {
+            setModalError(err instanceof Error ? err.message : "Gagal menyimpan pembeli.");
+        } finally {
+            setSaving(false);
         }
     }
 
-    const canSave = value.trim().length > 0 && !isSaved;
-
     return (
-        <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-                <label
-                    htmlFor="pembeli"
-                    className="block text-sm font-medium text-zinc-700"
-                >
-                    Pembeli
-                </label>
-                {feedback && (
-                    <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 transition">
-                        <Check className="h-3 w-3" />
-                        <span>{feedback}</span>
-                    </span>
-                )}
-            </div>
+        <div ref={boxRef} className="relative">
+            <InputField
+                id="pembeli"
+                label="Pembeli"
+                placeholder="Ketik nama pembeli..."
+                value={value}
+                onFocus={() => setOpen(true)}
+                onChange={(e) => {
+                    onChange(e.target.value);
+                    setOpen(true);
+                }}
+                autoComplete="off"
+                required
+            />
 
-            {/* Dropdown pembeli tersimpan */}
-            <div className="flex items-center gap-1.5">
-                <div className="relative flex-1">
-                    <select
-                        id="saved-buyer-select"
-                        value={selectedId}
-                        onChange={(e) => handleSelect(e.target.value)}
-                        className="w-full appearance-none rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 pr-7 text-xs text-zinc-700 transition focus:border-nagi-magenta focus:outline-none focus:ring-2 focus:ring-nagi-magenta/10 cursor-pointer"
-                    >
-                        <option value="">-- Pilih pembeli tersimpan --</option>
-                        {buyers.map((b) => (
-                            <option key={b.id} value={b.id}>
-                                {b.name} {b.defaultChannel ? `(${b.defaultChannel})` : ""}
-                            </option>
-                        ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+            {open && (
+                <div className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-zinc-200 bg-white py-1 shadow-sm">
+                    {filtered.map((b) => (
+                        <button
+                            key={b.id}
+                            type="button"
+                            onClick={() => {
+                                onChange(b.name);
+                                setOpen(false);
+                            }}
+                            className="flex w-full items-center justify-between px-3 py-2 text-left text-sm text-zinc-800 hover:bg-zinc-50"
+                        >
+                            <span className="font-medium">{b.name}</span>
+                            {b.phoneNumber && <span className="text-xs text-zinc-400">{b.phoneNumber}</span>}
+                        </button>
+                    ))}
+
+                    {!exactMatch && (
+                        <button
+                            type="button"
+                            onClick={openAddModal}
+                            className="flex w-full items-center justify-between border-t border-zinc-100 px-3 py-2 text-left text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+                        >
+                            <span>+ Tambah {value.trim() ? `"${value.trim()}"` : "pembeli baru"}</span>
+                            <span className="text-xs text-zinc-400">Simpan ke DB</span>
+                        </button>
+                    )}
+
+                    {filtered.length === 0 && exactMatch && (
+                        <div className="px-3 py-2 text-xs text-zinc-400">Tidak ada hasil</div>
+                    )}
                 </div>
+            )}
 
-                {selectedId && (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            onDeleteBuyer(selectedId);
-                            setSelectedId("");
-                        }}
-                        title="Hapus pembeli terpilih dari daftar tersimpan"
-                        className="rounded-xl border border-red-200 bg-white p-1.5 text-red-500 hover:bg-red-50 hover:border-red-300 transition cursor-pointer shrink-0"
-                    >
-                        <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                )}
-            </div>
-
-            {/* Input nama pembeli + tombol Simpan jika belum tersimpan */}
-            <div className="relative flex items-center">
-                <input
-                    id="pembeli"
-                    type="text"
-                    placeholder="Nama pembeli / reseller"
-                    value={value}
-                    onChange={(e) => {
-                        onChange(e.target.value);
-                        setSelectedId("");
-                    }}
-                    required
-                    className={`w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 transition focus:border-nagi-magenta focus:outline-none focus:ring-4 focus:ring-nagi-magenta/10 ${
-                        canSave ? "pr-24" : ""
-                    }`}
-                />
-
-                {canSave && (
-                    <button
-                        type="button"
-                        onClick={() => onSaveBuyer(value)}
-                        title="Simpan nama pembeli ini ke daftar agar bisa dipakai lagi"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 rounded-lg border border-nagi-magenta/30 bg-nagi-magenta/5 px-2 py-1 text-xs font-semibold text-nagi-magenta transition hover:bg-nagi-magenta-50 active:scale-98 cursor-pointer shadow-2xs"
-                    >
-                        <UserPlus className="h-3 w-3" />
-                        <span>Simpan</span>
-                    </button>
-                )}
-            </div>
+            {modalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                    <div className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-4 shadow-lg">
+                        <h4 className="mb-3 text-sm font-bold text-zinc-900">Tambah pembeli baru</h4>
+                        <div
+                            className="space-y-3"
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    handleSaveBuyer();
+                                }
+                            }}
+                        >
+                            <InputField id="buyer-name" label="Nama" value={name} onChange={(e) => setName(e.target.value)} required />
+                            <InputField id="buyer-phone" label="Telepon" placeholder="Opsional" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                            <InputField id="buyer-address" label="Alamat" placeholder="Opsional" value={address} onChange={(e) => setAddress(e.target.value)} />
+                            {modalError && <p className="text-xs text-red-600">{modalError}</p>}
+                            <div className="flex justify-end gap-2 pt-1">
+                                <button
+                                    type="button"
+                                    onClick={() => setModalOpen(false)}
+                                    className="rounded-xl border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-50"
+                                >
+                                    Batal
+                                </button>
+                                <Button
+                                    type="button"
+                                    onClick={handleSaveBuyer}
+                                    loading={saving}
+                                    loadingText="Menyimpan..."
+                                    className="rounded-xl"
+                                >
+                                    Simpan
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

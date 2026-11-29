@@ -1,53 +1,17 @@
-import { apiFetch } from "@/lib/api";
-import { CreateSalePayload } from "@/types/sell";
-
-export interface SellItemResponse {
-    id: string;
-    grade: string;
-    weightKg: number;
-    pricePerKg: number;
-    totalPrice: number;
-}
-
-export interface SellResponse {
-    id: string;
-    buyerId: string;
-    notes?: string;
-    totalWeightKg: number;
-    discount: number;
-    deliveryFee: number;
-    sellDate: string;
-    channel: string;
-    status: string;
-    totalPrice: number;
-    createdAt: string;
-    items: SellItemResponse[];
-}
+import { api } from "@/lib/api";
+import type { CreateSellPayload, SellResponse } from "@/types/sell";
 
 export const sellService = {
-    create(payload: CreateSalePayload) {
-        return apiFetch<SellResponse>("/sell", {
-            method: "POST",
-            body: JSON.stringify({
-                sellDate: payload.saleDate,
-                buyerName: payload.buyerName,
-                buyerId: payload.buyerName,
-                channel: payload.channel,
-                status: payload.paymentStatus,
-                discount: payload.discount,
-                deliveryFee: payload.shippingCost,
-                items: payload.items.map((i) => ({
-                    grade: i.grade,
-                    weightKg: i.weightKg,
-                    pricePerKg: i.pricePerKg,
-                })),
-            }),
-        });
+    async create(payload: CreateSellPayload): Promise<SellResponse> {
+        const { data } = await api.post<SellResponse>("/sell", payload);
+        return data;
     },
-    getAll() {
-        return apiFetch<SellResponse[]>("/sell");
+    async getAll(): Promise<SellResponse[]> {
+        const { data } = await api.get<SellResponse[]>("/sell");
+        return data;
     },
-    getById(id: string) {
-        return apiFetch<SellResponse>(`/sell/${id}`);
+    async getById(id: string): Promise<SellResponse> {
+        const { data } = await api.get<SellResponse>(`/sell/${id}`);
+        return data;
     },
 };

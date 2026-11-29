@@ -1,35 +1,18 @@
-import { apiFetch } from "@/lib/api";
-import { CreateHarvestPayload } from "@/types/harvest";
 
-export interface HarvestItemResponse {
-    id: string;
-    grade: string;
-    weightKg: number;
-    fruitCount: number;
-}
-
-export interface HarvestResponse {
-    id: string;
-    harvestDate: string;
-    blockId: string | null;
-    notes: string | null;
-    totalWeightKg: number;
-    totalFruitCount: number;
-    createdAt: string;
-    items: HarvestItemResponse[];
-}
+import { api } from "@/lib/api";
+import type { CreateHarvestPayload, HarvestResponse } from "@/types/harvest";
 
 export const harvestService = {
-    create(payload: CreateHarvestPayload) {
-        return apiFetch<HarvestResponse>("/panen", {
-            method: "POST",
-            body: JSON.stringify(payload),
-        });
+    async create(payload: CreateHarvestPayload): Promise<HarvestResponse> {
+        const { data } = await api.post<HarvestResponse>("/panen", payload);
+        return data;
     },
-    getAll() {
-        return apiFetch<HarvestResponse[]>("/panen");
+    async getAll(): Promise<HarvestResponse[]> {
+        const { data } = await api.get<HarvestResponse[]>("/panen");
+        return data;
     },
-    getById(id: string) {
-        return apiFetch<HarvestResponse>(`/panen/${id}`);
+    async getById(id: string): Promise<HarvestResponse> {
+        const { data } = await api.get<HarvestResponse>(`/panen/${id}`);
+        return data;
     },
 };

@@ -1,7 +1,5 @@
 import { GradeInputMap } from "@/components/ui/GradeFruitForm";
 
-export type HarvestGrade = "A" | "B" | "C";
-
 export interface HarvestGradeItem {
     grade: HarvestGrade;
     weightKg: number;
@@ -15,7 +13,28 @@ export interface CreateHarvestPayload {
     items: HarvestGradeItem[];
 }
 
+export interface HarvestItemResponse {
+    id: string;
+    grade: string;
+    weightKg: number;
+    fruitCount: number;
+}
+
+export interface HarvestResponse {
+    id: string;
+    harvestDate: string;
+    blockId: string | null;
+    notes: string | null;
+    totalWeightKg: number;
+    totalFruitCount: number;
+    createdAt: string;
+    items: HarvestItemResponse[];
+}
+
+export type HarvestGrade = "A" | "B" | "C";
+
 export const GRADES: HarvestGrade[] = ["A", "B", "C"];
+
 export const DEFAULT_BLOK = [
     { label: "Semua / Campuran", value: "" },
     { label: "Blok A (Pohon Dewasa)", value: "blok-a" },

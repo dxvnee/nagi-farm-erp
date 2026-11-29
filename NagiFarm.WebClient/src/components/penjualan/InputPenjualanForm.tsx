@@ -8,16 +8,16 @@ import { GradeFruitInput, type GradeInputMap } from "@/components/ui/GradeFruitF
 import {
     saluranOptions,
     statusBayarOptions,
-    CreateSalePayload,
+    CreateSellPayload,
 } from "@/types/sell";
 import { GRADES, INITIAL_GRADES, type HarvestGrade } from "@/types/harvest";
 import { useBuyers } from "@/hooks/useBuyers";
 import { BuyerSelector } from "./BuyerSelector";
 
-export type { CreateSalePayload };
+export type { CreateSellPayload };
 
 interface InputPenjualanFormProps {
-    onSubmit: (payload: CreateSalePayload) => Promise<void> | void;
+    onSubmit: (payload: CreateSellPayload) => Promise<void> | void;
     onCancel?: () => void;
 }
 
@@ -32,7 +32,7 @@ export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormPro
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
-    const { buyers, feedback, saveBuyer, deleteBuyer, isBuyerSaved } = useBuyers();
+    const { buyers, saveBuyer, deleteBuyer, isBuyerSaved } = useBuyers();
 
     const items = GRADES.map((grade) => ({
         grade,
@@ -91,18 +91,12 @@ export function InputPenjualanForm({ onSubmit, onCancel }: InputPenjualanFormPro
                 />
                 <BuyerSelector
                     value={pembeli}
-                    onChange={(name, defaultChannel) => {
-                        setPembeli(name);
-                        if (defaultChannel) {
-                            setSaluran(defaultChannel);
-                        }
+                    onChange={(val) => {
+                        setPembeli(val);
                         if (error) setError("");
                     }}
                     buyers={buyers}
-                    onSaveBuyer={(name) => saveBuyer(name, saluran)}
-                    onDeleteBuyer={deleteBuyer}
-                    isSaved={isBuyerSaved(pembeli)}
-                    feedback={feedback}
+                    onCreateBuyer={saveBuyer}
                 />
             </div>
 
