@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { CreateExpensePayload, Expense } from "@/types/expense";
+import { CreateExpensePayload, Expense, UpdateExpensePayload } from "@/types/expense";
 
 function toFormData(payload: CreateExpensePayload): FormData {
     const formData = new FormData();
@@ -27,6 +27,10 @@ function toFormData(payload: CreateExpensePayload): FormData {
 export const expenseService = {
     async create(payload: CreateExpensePayload): Promise<Expense> {
         const { data } = await api.post<Expense>("/expense", toFormData(payload));
+        return data;
+    },
+    async update(id: string, payload: UpdateExpensePayload): Promise<Expense> {
+        const { data } = await api.put<Expense>(`/expense/${id}`, toFormData(payload));
         return data;
     },
     async getAll(): Promise<Expense[]> {

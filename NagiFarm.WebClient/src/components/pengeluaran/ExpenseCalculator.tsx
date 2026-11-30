@@ -11,8 +11,8 @@ interface ExpenseCalculatorProps {
     unitPrice: string;
     onUnitPriceChange: (val: string) => void;
     subtotal: number;
-    canSaveTemplate: boolean;
-    onSaveAsTemplate: () => void;
+    canSaveTemplate?: boolean;
+    onSaveAsTemplate?: () => void;
 }
 
 export function ExpenseCalculator({
@@ -85,7 +85,6 @@ export function ExpenseCalculator({
                 </div>
             </div>
 
-            {/* Subtotal Preview & Simpan Template */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/70 pt-2 text-xs">
                 <div className="flex items-center gap-1.5 text-zinc-600">
                     <span className="text-zinc-400">Hasil kali:</span>
@@ -97,16 +96,18 @@ export function ExpenseCalculator({
                     </span>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={onSaveAsTemplate}
-                    disabled={!canSaveTemplate}
-                    title="Simpan keterangan, jenis biaya, kategori, dan harga satuan ini sebagai template"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-nagi-magenta/30 bg-white px-2.5 py-1 text-xs font-semibold text-nagi-magenta shadow-2xs transition hover:border-nagi-magenta hover:bg-nagi-magenta-50/40 active:scale-98 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                >
-                    <BookmarkPlus className="h-3.5 w-3.5" />
-                    <span>Simpan template</span>
-                </button>
+                {onSaveAsTemplate && (
+                    <button
+                        type="button"
+                        onClick={onSaveAsTemplate}
+                        disabled={!canSaveTemplate}
+                        title="Simpan keterangan, jenis biaya, kategori, dan harga satuan ini sebagai template"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-nagi-magenta/30 bg-white px-2.5 py-1 text-xs font-semibold text-nagi-magenta shadow-2xs transition hover:border-nagi-magenta hover:bg-nagi-magenta-50/40 active:scale-98 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                    >
+                        <BookmarkPlus className="h-3.5 w-3.5" />
+                        <span>Simpan template</span>
+                    </button>
+                )}
             </div>
         </div>
     );

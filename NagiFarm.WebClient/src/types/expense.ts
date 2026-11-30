@@ -65,3 +65,5 @@ export interface ExpenseTemplate {
 export type CreateExpenseTemplatePayload = Omit<ExpenseTemplate, "id" | "createdAt">;
 
 export type UpdateExpenseTemplatePayload = Omit<ExpenseTemplate, "id" | "createdAt">;
+
+export type UpdateExpensePayload = CreateExpensePayload;

@@ -2,6 +2,7 @@
 
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { Expense } from "@/types/expense";
+import Link from "next/link";
 
 interface PengeluaranTableProps {
     expenses: Expense[];
@@ -105,7 +106,12 @@ export function PengeluaranTable({ expenses, loading = false }: PengeluaranTable
                                     </td>
                                     <td className="py-3.5 pr-4">
                                         <div className="font-medium text-zinc-800">
-                                            {row.description}
+                                            <Link
+                                                href={`/pengeluaran/${row.id}`}
+                                                className="font-medium text-zinc-800 hover:text-nagi-magenta hover:underline"
+                                            >
+                                                {row.description}
+                                            </Link>
                                         </div>
                                         {detailMeta.length > 0 && (
                                             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-500">
