@@ -25,6 +25,7 @@ builder.Services.AddScoped<IHarvestService, HarvestService>();
 builder.Services.AddScoped<ISellService, SellService>();
 builder.Services.AddScoped<IBuyerService, BuyerService>();
 builder.Services.AddScoped<IExpenseTemplateService, ExpenseTemplateService>();
+builder.Services.AddScoped<IExpenseService, ExpenseService>();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();

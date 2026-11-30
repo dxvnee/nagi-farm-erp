@@ -1,18 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import { Button } from "../ui/Button";
 import { InputPengeluaranDialogTrigger } from "./InputPengeluaranDialogTrigger";
+import { CreateExpensePayload } from "@/types/expense";
 
 type FilterPeriod = "hari" | "bulan" | "tahun";
 
 interface PengeluaranHeaderActionsProps {
-    onAddExpenseClick?: () => void;
+    onAddExpense: (payload: CreateExpensePayload) => Promise<unknown> | unknown;
 }
 
-export function PengeluaranHeaderActions({ onAddExpenseClick }: PengeluaranHeaderActionsProps) {
-    const [period, setPeriod] = useState<FilterPeriod>("hari");
+export function PengeluaranHeaderActions({ onAddExpense }: PengeluaranHeaderActionsProps) {    const [period, setPeriod] = useState<FilterPeriod>("hari");
 
     return (
         <div className="flex items-center gap-2 sm:gap-3">
@@ -52,7 +50,7 @@ export function PengeluaranHeaderActions({ onAddExpenseClick }: PengeluaranHeade
                 </button>
             </div>
 
-            <InputPengeluaranDialogTrigger />
+            <InputPengeluaranDialogTrigger onSubmit={onAddExpense} />
         </div>
     );
 }

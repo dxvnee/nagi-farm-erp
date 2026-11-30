@@ -7,8 +7,19 @@ import { Dialog } from "../ui/Dialog";
 import { InputPengeluaranForm } from "./InputPengeluaranForm";
 import type { CreateExpensePayload } from "@/types/expense";
 
-export function InputPengeluaranDialogTrigger() {
+interface InputPengeluaranDialogTriggerProps {
+    onSubmit: (payload: CreateExpensePayload) => Promise<boolean | unknown> | boolean | unknown;
+}
+
+export function InputPengeluaranDialogTrigger({ onSubmit }: InputPengeluaranDialogTriggerProps) {
     const [open, setOpen] = useState(false);
+
+    async function handleFormSubmit(payload: CreateExpensePayload) {
+        const result = await onSubmit(payload);
+        if (result !== null && result !== false) {
+            setOpen(false);
+        }
+    }
 
     return (
         <>
@@ -28,7 +39,7 @@ export function InputPengeluaranDialogTrigger() {
                 description="Catat pengeluaran operasional baru untuk memperbarui pembukuan kebun."
             >
                 <InputPengeluaranForm
-                    onSubmit={() => setOpen(false)}
+                    onSubmit={handleFormSubmit}
                     onCancel={() => setOpen(false)}
                 />
             </Dialog>

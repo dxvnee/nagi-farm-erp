@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<SellItem> SellItems => Set<SellItem>();
     public DbSet<Buyer> Buyers => Set<Buyer>();
     public DbSet<ExpenseTemplate> ExpenseTemplates => Set<ExpenseTemplate>();
+    public DbSet<Expense> Expenses => Set<Expense>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -125,6 +126,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.UnitPrice).HasPrecision(12, 2).HasDefaultValue(0);
             e.Property(x => x.Unit).IsRequired().HasMaxLength(30).HasDefaultValue("unit");
             e.Property(x => x.CreatedAt).IsRequired().HasDefaultValueSql("now()");
+        });
+
+        modelBuilder.Entity<Expense>(e =>
+        {
+            e.ToTable("expenses");
+            e.Property(e => e.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(e => e.CreatedAt).HasDefaultValueSql("now()");
         });
     }
 }

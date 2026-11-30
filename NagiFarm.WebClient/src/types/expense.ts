@@ -22,6 +22,21 @@ export const metodeBayarPengeluaranOptions = [
     { label: "Hutang / Tempo", value: "Hutang / Tempo" },
 ];
 
+export interface Expense {
+    id: string;
+    expenseDate: string;
+    category: string;
+    costType: CostType | string;
+    paymentMethod: string;
+    description: string;
+    quantity?: number;
+    unit?: string;
+    unitPrice?: number;
+    amount: number;
+    receiptUrl?: string | null;
+    notes?: string | null;
+    createdAt?: string;
+}
 
 export interface CreateExpensePayload {
     expenseDate: string;
