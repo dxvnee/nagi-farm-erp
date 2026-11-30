@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Sell> Sells => Set<Sell>();
     public DbSet<SellItem> SellItems => Set<SellItem>();
     public DbSet<Buyer> Buyers => Set<Buyer>();
+    public DbSet<ExpenseTemplate> ExpenseTemplates => Set<ExpenseTemplate>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -110,6 +111,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Address).HasMaxLength(500);
             e.Property(x => x.CreatedAt).IsRequired().HasDefaultValueSql("now()");
             e.Property(x => x.UpdatedAt).IsRequired().HasDefaultValueSql("now()");
+        });
+
+        modelBuilder.Entity<ExpenseTemplate>(e =>
+        {
+            e.ToTable("expense_templates");
+
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(x => x.Description).IsRequired().HasMaxLength(200);
+            e.Property(x => x.Category).IsRequired().HasMaxLength(100);
+            e.Property(x => x.CostType).IsRequired().HasMaxLength(20).HasDefaultValue("Variable");
+            e.Property(x => x.UnitPrice).HasPrecision(12, 2).HasDefaultValue(0);
+            e.Property(x => x.Unit).IsRequired().HasMaxLength(30).HasDefaultValue("unit");
+            e.Property(x => x.CreatedAt).IsRequired().HasDefaultValueSql("now()");
         });
     }
 }

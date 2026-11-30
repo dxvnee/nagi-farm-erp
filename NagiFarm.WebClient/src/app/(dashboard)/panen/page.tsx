@@ -5,7 +5,6 @@ import { PanenHeaderActions } from "@/components/panen/PanenHeaderActions";
 import { PanenStats } from "@/components/panen/PanenStats";
 import { SeasonCurveChart } from "@/components/panen/SeasonCurveChart";
 import { WeeklyHarvestTable } from "@/components/panen/WeeklyHarvestTable";
-import { InputPanenForm } from "@/components/panen/InputPanenForm";
 
 export const metadata: Metadata = {
     title: "Panen, Stok & Prediksi",

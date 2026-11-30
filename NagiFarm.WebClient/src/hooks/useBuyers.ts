@@ -1,89 +1,103 @@
 "use client";
 
-
+import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
 import { buyerService } from "@/services/buyerServices";
 import { BuyerResponse, CreateBuyerPayload, UpdateBuyerPayload } from "@/types/buyer";
-import { useState, useEffect, useCallback } from "react";
-
+import {
+    buildCreateBuyerPayload,
+    buildUpdateBuyerPayload,
+    findDuplicateBuyer,
+    normalizeBuyerName,
+} from "@/rules/buyerRules";
 
 export function useBuyers() {
     const [buyers, setBuyers] = useState<BuyerResponse[]>([]);
     const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
 
-    const refreshBuyers = useCallback(async () => {
+    async function refreshBuyers() {
         setLoading(true);
         try {
-            setBuyers((await buyerService.getAll()));
+            const data = await buyerService.getAll();
+            setBuyers(data);
         } catch (err) {
             toast.error(err instanceof Error ? err.message : "Gagal memuat pembeli.");
         } finally {
             setLoading(false);
         }
-    }, []);
+    }
 
     useEffect(() => {
         refreshBuyers();
-    }, [refreshBuyers]);
+    }, []);
 
-    const saveBuyer = useCallback(
-        async (input: string | CreateBuyerPayload): Promise<BuyerResponse | null> => {
-            const rawName = typeof input === "string" ? input : input.name;
-            const name = rawName.trim();
-            if (!name) return null;
+    async function saveBuyer(input: string | CreateBuyerPayload): Promise<BuyerResponse | null> {
+        const name = normalizeBuyerName(input);
+        if (!name) return null;
 
-            const existing = buyers.find((b) => b.name.toLowerCase() === name.toLowerCase());
-            if (existing) {
-                toast.error(`Pembeli "${existing.name}" sudah ada.`);
-                return existing;
-            }
+        const existing = findDuplicateBuyer(buyers, name);
+        if (existing) {
+            toast.error(`Pembeli "${existing.name}" sudah ada.`);
+            return existing;
+        }
 
-            toast.success(`Pembeli disimpan.`);
-
-            const payload: CreateBuyerPayload =
-                typeof input === "string"
-                    ? { name }
-                    : {
-                        name,
-                        phoneNumber: input.phoneNumber?.trim() || undefined,
-                        address: input.address?.trim() || undefined,
-                    };
-
-            const created = await buyerService.create(payload);
+        setSubmitting(true);
+        try {
+            const created = await buyerService.create(buildCreateBuyerPayload(input));
             setBuyers((prev) => [created, ...prev]);
-            toast.success(`Pembeli "${created.name}" diperbarui.`);
+            toast.success(`Pembeli "${created.name}" disimpan.`);
             return created;
-        },
-        [buyers]
-    );
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Gagal menyimpan pembeli.");
+            return null;
+        } finally {
+            setSubmitting(false);
+        }
+    }
 
-    const updateBuyer = useCallback(
-        async (id: string, payload: UpdateBuyerPayload) => {
-            const updated = await buyerService.update(id, {
-                name: payload.name.trim(),
-                phoneNumber: payload.phoneNumber?.trim() || null,
-                address: payload.address?.trim() || null,
-            });
+    async function updateBuyer(id: string, payload: UpdateBuyerPayload): Promise<BuyerResponse | null> {
+        setSubmitting(true);
+        try {
+            const updated = await buyerService.update(id, buildUpdateBuyerPayload(payload));
             setBuyers((prev) => prev.map((b) => (b.id === id ? updated : b)));
             toast.success(`Pembeli "${updated.name}" diperbarui.`);
             return updated;
-        },
-        []
-    );
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Gagal memperbarui pembeli.");
+            return null;
+        } finally {
+            setSubmitting(false);
+        }
+    }
 
-    const deleteBuyer = useCallback(
-        async (id: string) => {
+    async function deleteBuyer(id: string): Promise<boolean> {
+        setSubmitting(true);
+        try {
             await buyerService.delete(id);
             setBuyers((prev) => prev.filter((b) => b.id !== id));
             toast.success("Pembeli dihapus.");
-        },
-        []
-    );
+            return true;
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Gagal menghapus pembeli.");
+            return false;
+        } finally {
+            setSubmitting(false);
+        }
+    }
 
-    const isBuyerSaved = useCallback(
-        (name: string) => buyers.some((b) => b.name.toLowerCase() === name.trim().toLowerCase()),
-        [buyers]
-    );
+    function isBuyerSaved(name: string): boolean {
+        return Boolean(findDuplicateBuyer(buyers, name));
+    }
 
-    return { buyers, loading, refreshBuyers, saveBuyer, updateBuyer, deleteBuyer, isBuyerSaved };
+    return {
+        buyers,
+        loading,
+        submitting,
+        refreshBuyers,
+        saveBuyer,
+        updateBuyer,
+        deleteBuyer,
+        isBuyerSaved,
+    };
 }
